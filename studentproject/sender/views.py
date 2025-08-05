@@ -9,7 +9,7 @@ def submit_student(request):
         try:
             data = json.loads(request.body)
 
-            # Validate required fields
+            # ✅ Required fields
             required_fields = ['name', 'roll_number', 'class_name', 'subject', 'marks']
             missing = [field for field in required_fields if not data.get(field)]
 
@@ -19,14 +19,24 @@ def submit_student(request):
                     status=400
                 )
 
-            # Create or update student record
+            # ✅ Optional fields with safe defaults
+            email = data.get('email')
+            phone = data.get('phone')
+            address = data.get('address')
+            approved = data.get('approved', False)  # default to False if not provided
+
+            # ✅ Create or update student record
             student, created = Student.objects.update_or_create(
                 roll_number=data['roll_number'],
                 defaults={
                     'name': data['name'],
                     'student_class': data['class_name'],
                     'subject': data['subject'],
-                    'marks': data['marks']
+                    'marks': data['marks'],
+                    'email': email,
+                    'phone': phone,
+                    'address': address,
+                    'approved': approved
                 }
             )
 
